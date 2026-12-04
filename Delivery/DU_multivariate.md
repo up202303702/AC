@@ -57,6 +57,13 @@ Chi-square test (is the rate independent of being below usual?): p = 4.3e-10
 
 # Data Understanding - Custom Tables (Tasks c)
 
+### First-season players: estimating penalty minutes without player history
+
+**Why this method:** 16% of player-seasons have no earlier NHL record. For a first-season player, we fit a regression on earlier first-season players only, using age, height, weight and position from `Master.csv`. It predicts PIM per game relative to the season league rate; because games played in the new season are unknown, we convert the rate to total PIM using the last known league rate and training-only median rookie games by position. Missing measurements are imputed within the training pipeline.
+
+**Finding:** across the 2000–2009 test seasons (no 2004), the demographic regression has a weighted MAE of **13.08 minutes** on rookies, compared with **13.13** for the position-median fill. The improvement is small, so demographics add only a little beyond position and the main uncertainty remains how many games a rookie will play. No test-season values are used to fit the regression or imputation.
+
+
 ### 1. How penalty minutes are distributed
 
 ![1796057245165](image/DU_multivariate/1796057245165.png)

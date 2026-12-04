@@ -1,4 +1,3 @@
-
 # Task Board
 
 Owner in brackets. Move a task to "Done" when finished. Why each task exists: `docs/grading_checklist.md`.
@@ -11,7 +10,6 @@ Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 
 ## Part 2 · 25–27 November: the partly done rows (🟡)
 
-- [Person 3] First-season players in (c): regression fill (age, height, weight from `Master.csv`, position), training seasons only
 - [Group] One finding sentence under every plot and result
 
 **Friday 27 November: analysis frozen.** After this, nothing new, only fixes.
@@ -24,6 +22,7 @@ Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 - [Group] Run-through with a timer, before 4 December
 
 ## Done
+- [Person 3] First-season player fill for (c): training-only regression on age, height, weight and position from `Master.csv`; PIM-rate estimate converted with last known league rate and training-only median games by position; beats position-median fill slightly on 2000–2009 rookies (13.08 vs 13.13 MAE)
 
 - [Person 3] Outlier detection and hockey-based review: T06 IQR rule on team inputs and PIM totals; valid expansion, performance, roster-strength and enforcer extremes retained, Quebec 1979 noted as a cross-league comparability limit
 - [Person 3] Systematic redundancy removal: absolute Spearman threshold 0.90, fit on earlier training seasons and applied consistently to feature selection for (a), (b), and (c)
@@ -68,4 +67,5 @@ Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 - [Person 3] Feature selection, filter + wrapper, for all three tasks, training seasons only
 - [Person 3] Adjust feature selection to plotted features
 - [Person 3] Systematic redundancy removal (correlation limit)
-- [Person 3] Outliers: detection method from T06 (IQR or isolation forest) + hockey-based decision\
+- [Person 3] Outliers: detection method from T06 (IQR or isolation forest) + hockey-based decision
+- [Person 3] First-season players in (c): regression fill (age, height, weight from `Master.csv`, position), training seasons only

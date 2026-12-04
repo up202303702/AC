@@ -44,7 +44,7 @@ Run order: 02 (team tables) → 04 (player table) → 01 (uses both) → 03, 05,
 - Roster columns: last season's points of this season's players, and goals conceded by this season's goalies.
 - Coaches: interim and co-coach rows (`notes`) are ignored for first/last coach, and split spells of the same coach are added up. `team_table_with_coaches.csv` is built at the end of notebook 02, on the finished team table.
 - The coach and player tables are also built in SQL (`sql/`): 100% the same as pandas.
-- Players (c): stints in one season are added up; players with no history get the median of first-season players of their position.
+- Players (c): stints in one season are added up; first-season players use a demographic regression trained on earlier rookies only (age, height, weight, position from `Master.csv`), with median-games conversion by position.
 
 ## Task (a): ranking in the conference
 
@@ -111,7 +111,7 @@ What the data shows (notebook 01, "Players and penalty minutes"):
 
 - Boosting wins because it is trained on the same error we measure.
 - Last season's PIM matters most, then the career rate.
-- The main unknown is how many games a player will play: knowing them would bring the error down to about 12–14 minutes.
+- The main unknown is how many games a player will play: knowing them would bring the error down to about 12–14 minutes. For first-season players, the training-only demographic regression estimates a league-normalized PIM rate and converts it with median rookie games by position; weighted rookie MAE is 13.08 minutes vs 13.13 for the former position-median fill (2000–2009 test seasons).
 - Other approaches tried (rate × games, two-step model, stacking, log of PIM) did not beat boosting. They are in notebooks 04 and 06, with the reasons.
 
 ## Still to do
@@ -124,7 +124,6 @@ Person 3
 - Systematic removal of overlapping inputs.
 - SMOTE vs class weights for (b), on training seasons only.
 - Feature selection (filter + wrapper).
-- Regression-based guess for first-season players in (c), using age, height and weight from `Master.csv`.
 
 Everyone
 - Slides, built from `decisions.md`, this file and `figures/`.
@@ -144,7 +143,7 @@ Known limits, kept as they are: goalies with no earlier NHL season are left out 
 
 ## The data tables
 
-Used: Teams (a, and penalties for c), Coaches (b), Scoring (roster, and c), Goalies (roster). Not used yet, but useful: Master (age, height, weight), TeamVsTeam (head-to-head tie-breaks). The other tables are too old, too short or not relevant (descriptions in notebook 01).
+Used: Teams (a, and penalties for c), Coaches (b), Scoring (roster, and c), Goalies (roster), Master (age, height, weight for first-season player regression in c). Not used yet, but useful: TeamVsTeam (head-to-head tie-breaks). The other tables are too old, too short or not relevant (descriptions in notebook 01).
 
 ## What each plot shows
 
