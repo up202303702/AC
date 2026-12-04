@@ -1,3 +1,4 @@
+
 # Task Board
 
 Owner in brackets. Move a task to "Done" when finished. Why each task exists: `docs/grading_checklist.md`.
@@ -8,21 +9,8 @@ Results do not count, only the grid (`docs/grading_checklist.md`): no more tunin
 
 Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 
-- [Person 1] Learning curve (train on 3, 5, 10, 20 seasons), for (a) and (c): "sampling for development"
-- [Person 1] Tree-depth plot (training vs test error): overfitting and effect of parameters
-- [Person 1] Experiment log (`docs/experiment_log.md`): every attempt so far, why, result, kept or not
-- [Person 1] Board in GitHub Projects: "PM tools"
-- [Person 3] 6 quality dimensions named, one check each, also for the player table
-- [Person 3] SMOTE vs class weights for (b), training seasons only
-- [Person 3] Feature selection, filter + wrapper, for all three tasks, training seasons only
-
 ## Part 2 · 25–27 November: the partly done rows (🟡)
 
-- [Person 1] Business understanding for (c) and the goal → DM goal → measure → baseline table for all 3 tasks (`docs/project_notes.md`)
-- [Person 1] Feature importance and overfitting for (b) and (c) where missing; log transform of PIM with the reason
-- [Person 1] Other (a) models with the conference ranking (tree, kNN, boosting)
-- [Person 3] Systematic redundancy removal (correlation limit)
-- [Person 3] Outliers: detection method from T06 (IQR or isolation forest) + hockey-based decision
 - [Person 3] First-season players in (c): regression fill (age, height, weight from `Master.csv`, position), training seasons only
 - [Group] One finding sentence under every plot and result
 
@@ -37,6 +25,8 @@ Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 
 ## Done
 
+- [Person 3] Outlier detection and hockey-based review: T06 IQR rule on team inputs and PIM totals; valid expansion, performance, roster-strength and enforcer extremes retained, Quebec 1979 noted as a cross-league comparability limit
+- [Person 3] Systematic redundancy removal: absolute Spearman threshold 0.90, fit on earlier training seasons and applied consistently to feature selection for (a), (b), and (c)
 - [Person 2] Data understanding for (c) in notebook 01: PIM distribution and skewness, by era (SQL query; Mann-Whitney on the 2005 rule change), by position (Kruskal-Wallis, Mann-Whitney), season-to-season stability (Spearman), one finding per result
 - [Person 2] Clustering of player types (k-means on 3 variables, k by silhouette) + 3+D plots (`player_types.png`, `coach_change_usual_level.png` with a chi-square test)
 - [Person 2] Part in R: `R/player_types.R` (Kruskal-Wallis, k-means, 4-variable plot `player_types_R.png`), same result as Python
@@ -68,3 +58,14 @@ Check-in **Monday 24 November**: everyone says what is done and what is stuck.
 - [Person 1] Roster information for (a)
 - [Person 1] Season-by-season test loop
 - [Person 1] Simple guess for (a)
+- [Person 3] 6 quality dimensions named, one check each, also for the player table
+- [Person 3] SMOTE vs class weights for (b), training seasons only
+- [Group] One finding sentence under every plot and result
+- [Person 1] Learning curve (train on 3, 5, 10, 20 seasons), for (a) and (c): "sampling for development"
+- [Person 1] Tree-depth plot (training vs test error): overfitting and effect of parameters
+- [Person 1] Experiment log (`docs/experiment_log.md`): every attempt so far, why, result, kept or not
+- [Person 1] Board in GitHub Projects: "PM tools"
+- [Person 3] Feature selection, filter + wrapper, for all three tasks, training seasons only
+- [Person 3] Adjust feature selection to plotted features
+- [Person 3] Systematic redundancy removal (correlation limit)
+- [Person 3] Outliers: detection method from T06 (IQR or isolation forest) + hockey-based decision\

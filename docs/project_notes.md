@@ -122,7 +122,6 @@ Person 2
 Person 3
 - Name the 6 quality dimensions, with one check each (also for the player table).
 - Systematic removal of overlapping inputs.
-- Outliers: a detection method from the classes, plus a decision.
 - SMOTE vs class weights for (b), on training seasons only.
 - Feature selection (filter + wrapper).
 - Regression-based guess for first-season players in (c), using age, height and weight from `Master.csv`.
@@ -139,7 +138,7 @@ Everyone
 | Missing values | Only the last-season columns of the 13 new teams (the season before does not exist) |
 | Columns determined by others or strongly correlated | `tmID`, `name`, `div_size` are helpers. Overlapping pairs: last points / last rank (−0.84), goals conceded / goalies (0.85) |
 | Rules: W+L+T+OTL = games, points = 2W+T+OTL, valid ranks | OK |
-| Outliers (z-score, IQR, robust z-score) | 23 flagged, all real extremes, kept. Only doubtful: Quebec 1979 roster (WHA stats) |
+| Outliers (T06 IQR, with z-score and robust-z sensitivity checks) | 50 team-feature flags across five normalized inputs, all reviewed and retained as real hockey extremes; 1,249 high-PIM player-seasons also flagged by IQR and retained as valid enforcer/usage outcomes. Quebec 1979 ex-WHA roster is noted as a comparability limit. |
 
 Known limits, kept as they are: goalies with no earlier NHL season are left out of the goalie value; the 4 ex-WHA teams of 1979 use WHA stats; the roster includes players called up during the season.
 
