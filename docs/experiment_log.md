@@ -24,6 +24,8 @@ Every modeling attempt, in order: the goal (why we tried it), what we did, the r
 | A17 | Adapt to the changing game (data streams idea) | Recent seasons weighted, decay by practice test | 3.20; "all seasons equal" chosen in 6/9 | Not kept: old seasons do not hurt once values are vs the season average |
 | A13 | Checkpoint feedback: more interesting baselines | Hockey rules with no learning: Pythagorean expectation, goal difference, 3-season average, roster strength | Pythagorean 3.16 = best model (p = 0.82); roster alone 4.06 | The model adds nothing beyond the hockey idea; Pythagorean becomes the real baseline |
 
+| A18 | Fewer, non-overlapping inputs (P3) | Redundancy rule (Spearman ≥ 0.90, keep the input more related to points), then filter (mutual information) and wrapper (add one input at a time, scored on the 3 practice seasons), inside each training period | 3.44; better than the best model in 3/9 (p = 0.45); chosen inputs change almost every season | Not kept: 3 practice seasons are too few to choose inputs |
+
 ## Task (b): coach change
 
 | # | Goal | What we did | Result | Decision |
@@ -42,6 +44,9 @@ Every modeling attempt, in order: the goal (why we tried it), what we did, the r
 | B12 | Do other ways of learning do better? (P2) | Decision tree, kNN, random forest, gradient boosting, naive Bayes, small neural network on the 7 inputs of the final model; settings by the practice test (AUC) | Logistic 0.682, naive Bayes 0.677, tree 0.674, forest 0.671, boosting 0.664, neural network 0.654, kNN 0.630; none better than logistic (p ≥ 0.10) or the rule; tree/forest/boosting memorise (training 0.73–0.75); practice test picked the simplest settings | Logistic stays; the limit is pre-season information |
 | B13 | Readable rules (T08) (P2) | Association rules (Apriori, support ≥ 3%, 11 yes/no items) learned on 1979–1999, checked on 2000–2009 | Change: "below usual AND changed coach mid-season AND coach won < 45%" confidence 0.59, lift 2.0 (test lift 1.8); keep: "at or above usual AND coach won 50%+ of playoff games" 85% kept (test 95%); rules as a classifier AUC 0.678 | Kept as the white-box view of (b) |
 
+| B14 | Is SMOTE better than class weights? (P3) | No correction vs class weights vs SMOTE (imblearn pipeline, training seasons only), logistic and depth-4 tree, 7 inputs | No correction: recall 14% at 0.5. Logistic: weights 0.682 / SMOTE 0.694 AUC, both recall 60%, precision 36% (SMOTE better in 3/9, p = 0.31). Tree: weights 0.634, SMOTE 0.612 | Class weights kept: correcting is needed, the method does not matter |
+| B15 | Can fewer inputs do as well? (P3) | Same filter + wrapper on all 8 (b) inputs | AUC 0.687 vs 0.683 (4/9, p = 0.84); "below usual level" chosen 8/9; coach win % and last points removed as overlapping the regular-season win % | Same score with fewer inputs; final model unchanged |
+
 ## Task (c): penalty minutes
 
 | # | Goal | What we did | Result | Decision |
@@ -57,3 +62,5 @@ Every modeling attempt, in order: the goal (why we tried it), what we did, the r
 | C10 | Learn how much to trust each model (T05) | Stacking: non-negative weights learned on the practice seasons | 17.04, worse than boosting in 9/9; weights unstable (linear 0.03–0.57) | Not kept: weights learned on squared error favour the linear model |
 | C11 | Adapt to the changing game | Boosting with recent seasons weighted, decay by practice test | 16.56 (p = 0.16 vs boosting); "all equal" chosen in 6/9 | Not kept: no gain |
 | C7 | Show overfitting and the effect of a setting | Tree depth 1–16 | Best depth about 6; depth 16: 8.9 training vs 23.9 test | Depth must be limited |
+| C12 | Better guess for first-season players (P3) | Random forest on age, height, weight, position (`Master.csv`), trained on earlier first-season players only, vs position median | First-season players: 13.08 vs 13.13 minutes off; Marcel 17.17 vs 17.18 | Kept (correct setup), but it gains almost nothing: body measures say little about penalties |
+| C13 | Can fewer inputs do as well? (P3) | Filter + wrapper on all 20 inputs, boosting with absolute error | 16.72: better than Marcel 9/9 (p = 0.004), worse than all 20 inputs (1/9, p = 0.027); always keeps PIM last season, PIM 2 seasons ago, goalie | Not kept: boosting already ignores weak inputs, removing them loses information |

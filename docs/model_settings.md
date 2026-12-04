@@ -93,6 +93,14 @@ All models predict **points per game vs the season average** (`pts_vs_avg`); the
 | Learning curve (notebook 05) | train on the last 1, 3, 5, 10, 20 or all seasons | — | From "very small" to "all data" |
 | Depth curve (notebook 05) | tree depth 1, 2, 4, 6, 8, 12, 16 | best 6 | Wider than (a) because there is more data |
 
+## Data preparation tests (notebooks 03, 04)
+
+| Step | Settings | Result |
+|---|---|---|
+| Redundancy (all tasks) | Spearman \|ρ\| ≥ 0.90 on training seasons before the 3 practice seasons; keep the input more related to the target | Removed: goal difference or last points (a), coach win % and last points (b), career rate and games guess (c) |
+| Feature selection (all tasks) | Filter: mutual information on the 3 practice folds; wrapper: forward, adds an input while the practice-season error falls; at most 5 (a), 8 (b), 8 (c) inputs | Not kept (see `decisions.md`, DP17) |
+| SMOTE (b) | `SMOTE(k_neighbors=5)` after imputation and scaling, in an `imblearn` pipeline; logistic regression and tree (depth 4, ≥ 20 per leaf) | Same as class weights; class weights kept |
+
 ---
 
 ## Glossary: what each input means

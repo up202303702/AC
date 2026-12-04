@@ -45,6 +45,8 @@ Run order: 02 (team tables) → 04 (player table) → 01 (uses both) → 03, 05,
 - Coaches: interim and co-coach rows (`notes`) are ignored for first/last coach, and split spells of the same coach are added up. `team_table_with_coaches.csv` is built at the end of notebook 02, on the finished team table.
 - The coach and player tables are also built in SQL (`sql/`): 100% the same as pandas.
 - Players (c): stints in one season are added up; first-season players use a demographic regression trained on earlier rookies only (age, height, weight, position from `Master.csv`), with median-games conversion by position.
+- Overlapping inputs: the same rule for all three tasks (`src/feature_selection.py`). Pairs with Spearman |ρ| ≥ 0.90 on the training seasons; the input more related to the target is kept.
+- Feature selection (filter + wrapper) was tested for all three tasks, inside the training seasons. It never beat the full models, so it is not used (results below).
 
 ## Task (a): ranking in the conference
 
@@ -62,6 +64,8 @@ Measure: average positions off.
 | Decision tree | 3.37 | No |
 
 Conclusion: no approach beats a simple hockey formula. Goal difference helps, because points include luck in close games that does not last (`luck_next_season.png`). Last season says most of what can be known before a season; what changes during it (trades, injuries) is not in the data.
+
+Feature selection (filter + wrapper on the 5 inputs) gets 3.44, worse than the best model (3.16): the chosen inputs change almost every season, because 3 practice seasons (about 90 teams) are too few to choose inputs reliably. Not used.
 
 An earlier version ranked per division (simple guess 1.07, best model 1.02 positions off). It is kept in notebook 03 for the record, but the conference version is the one to present.
 
@@ -89,6 +93,8 @@ Measure: AUC (0.5 = coin flip, 1 = perfect), because with only 26% changes, "nev
 - Seven model types, none better than logistic regression or the "below usual" rule: as in (a), the limit is the information, not the algorithm. Every model relies first on "below usual level" (tree: `decision_tree_b.png`).
 - Association rules: "below usual AND changed coach mid-season AND coach won < 45%" → 59% change (2× the normal rate, still 1.8× on 2000–09); "at or above usual AND coach won 50%+ of playoff games" → 85% kept (95% on 2000–09).
 - Numbers after `team_table_with_coaches.csv` was rebuilt on the final team table (moved by ≤ 0.005 AUC).
+- Imbalance (26% changes): with no correction, logistic regression catches only 14% of changes at the 0.5 cut-off. Class weights and SMOTE both bring it to 60% (precision 36%); SMOTE's AUC is not significantly different (0.694 vs 0.682, p = 0.31). Class weights kept: same result, no synthetic teams.
+- Feature selection on all 8 inputs: AUC 0.687, the same as the final model (p = 0.84). It picks "below usual level" in 8 of 9 seasons, usually with "coaches used last season", which confirms what matters.
 
 ## Task (c): penalty minutes
 
@@ -104,15 +110,18 @@ What the data shows (notebook 01, "Players and penalty minutes"):
 | Guess or model | Minutes off | Proven better than Marcel? |
 |---|---|---|
 | Median for everyone | 27.30 | |
-| Same as last season | 18.37 | |
+| Same as last season | 18.36 | |
 | Marcel (last 3 seasons, pulled toward average) | 17.17 | |
 | Linear regression | 17.62 | No (worse) |
-| Gradient boosting, trained on absolute error | 16.53 | Yes (9 of 9 seasons, p = 0.004) |
+| Gradient boosting, trained on absolute error | 16.54 | Yes (9 of 9 seasons, p = 0.004) |
+| Gradient boosting on the inputs chosen by feature selection | 16.72 | Yes (9 of 9), but worse than all 20 inputs (p = 0.027) |
 
 - Boosting wins because it is trained on the same error we measure.
 - Last season's PIM matters most, then the career rate.
 - The main unknown is how many games a player will play: knowing them would bring the error down to about 12–14 minutes. For first-season players, the training-only demographic regression estimates a league-normalized PIM rate and converts it with median rookie games by position; weighted rookie MAE is 13.08 minutes vs 13.13 for the former position-median fill (2000–2009 test seasons).
 - Other approaches tried (rate × games, two-step model, stacking, log of PIM) did not beat boosting. They are in notebooks 04 and 06, with the reasons.
+- Feature selection keeps last season's PIM, the PIM of 2 seasons ago and "goalie" every season, but removing the other inputs loses information: boosting already ignores weak inputs.
+- Outliers: the IQR rule flags 1,249 player-seasons above 146 PIM. They are real enforcers, so they are kept; MAE keeps them from dominating the score.
 
 ## Still to do
 
@@ -120,10 +129,7 @@ Person 2
 - Done (see the task board): data understanding for (c) with clustering, 3+D plots and R; SQL preparation; more models and association rules for (b); coach table rebuilt.
 
 Person 3
-- Name the 6 quality dimensions, with one check each (also for the player table).
-- Systematic removal of overlapping inputs.
-- SMOTE vs class weights for (b), on training seasons only.
-- Feature selection (filter + wrapper).
+- Done: the 6 quality dimensions for the team and player tables; IQR outliers; overlapping inputs; feature selection for all three tasks; SMOTE vs class weights; regression fill for first-season players.
 
 Everyone
 - Slides, built from `decisions.md`, this file and `figures/`.
@@ -137,6 +143,7 @@ Everyone
 | Missing values | Only the last-season columns of the 13 new teams (the season before does not exist) |
 | Columns determined by others or strongly correlated | `tmID`, `name`, `div_size` are helpers. Overlapping pairs: last points / last rank (−0.84), goals conceded / goalies (0.85) |
 | Rules: W+L+T+OTL = games, points = 2W+T+OTL, valid ranks | OK |
+| The 6 dimensions, named (notebooks 02 and 04) | Accuracy: rebuilt values = source (100%); completeness; consistency; uniqueness; timeliness (1979–2009, no 2004); validity. Player table: 43 players with more games than any team played, all traded mid-season (42 played for 2 teams, 1 for 3), kept |
 | Outliers (T06 IQR, with z-score and robust-z sensitivity checks) | 50 team-feature flags across five normalized inputs, all reviewed and retained as real hockey extremes; 1,249 high-PIM player-seasons also flagged by IQR and retained as valid enforcer/usage outcomes. Quebec 1979 ex-WHA roster is noted as a comparability limit. |
 
 Known limits, kept as they are: goalies with no earlier NHL season are left out of the goalie value; the 4 ex-WHA teams of 1979 use WHA stats; the roster includes players called up during the season.

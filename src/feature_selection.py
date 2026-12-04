@@ -8,11 +8,12 @@ from sklearn.feature_selection import (
 from sklearn.impute import SimpleImputer
 
 
-def remove_correlated_features(train, features, threshold=0.90):
+def remove_correlated_features(train, features, threshold=0.90, target=None):
     """Prune redundant inputs using absolute Spearman correlation on train only.
 
-    The input order is the priority order: when two columns exceed the limit,
-    retain the earlier (plot-motivated) column and drop the later one.
+    When two columns exceed the limit, the one that relates more to the target
+    (absolute Spearman with the target, same training rows) is kept and the
+    other is dropped. Without a target, the input order is the priority order.
     """
     if not 0 < threshold <= 1:
         raise ValueError("threshold must be in (0, 1].")
@@ -28,6 +29,13 @@ def remove_correlated_features(train, features, threshold=0.90):
     values = train.loc[:, features].apply(pd.to_numeric, errors="coerce")
     values = values.replace([np.inf, -np.inf], np.nan)
     correlation = values.corr(method="spearman").abs()
+
+    relevance = None
+    if target is not None:
+        y = pd.to_numeric(train[target], errors="coerce")
+        relevance = values.corrwith(y, method="spearman").abs().fillna(0)
+        # most relevant first: in a redundant pair, the more relevant one is kept
+        features = sorted(features, key=lambda f: -relevance[f])
 
     kept = []
     dropped = {}
@@ -47,8 +55,12 @@ def remove_correlated_features(train, features, threshold=0.90):
                 "kept_instead": redundant_with,
                 "abs_spearman": float(correlation.loc[redundant_with, feature]),
             }
+            if relevance is not None:
+                dropped[feature]["relevance_kept"] = float(relevance[redundant_with])
+                dropped[feature]["relevance_dropped"] = float(relevance[feature])
 
-    return {"kept": kept, "dropped": dropped, "correlation": correlation}
+    return {"kept": kept, "dropped": dropped, "correlation": correlation,
+            "relevance": relevance}
 
 
 def select_filter_wrapper(
@@ -64,7 +76,7 @@ def select_filter_wrapper(
     """Correlation filter + mutual-information filter + forward wrapper.
 
     train: training data only (never the outer test season)
-    features: candidate input columns, ordered by domain/plot priority
+    features: candidate input columns
     target: target column
     task: 'regression' or 'classification'
     score_fn: function(train, validation, selected_features)
@@ -84,7 +96,7 @@ def select_filter_wrapper(
         train["year"].isin(correlation_fit_years)
     ]
     redundancy = remove_correlated_features(
-        correlation_train, features, threshold=correlation_limit
+        correlation_train, features, threshold=correlation_limit, target=target
     )
     features = redundancy["kept"]
 
