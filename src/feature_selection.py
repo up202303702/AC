@@ -1,4 +1,3 @@
-
 import numpy as np
 import pandas as pd
 
@@ -9,6 +8,49 @@ from sklearn.feature_selection import (
 from sklearn.impute import SimpleImputer
 
 
+def remove_correlated_features(train, features, threshold=0.90):
+    """Prune redundant inputs using absolute Spearman correlation on train only.
+
+    The input order is the priority order: when two columns exceed the limit,
+    retain the earlier (plot-motivated) column and drop the later one.
+    """
+    if not 0 < threshold <= 1:
+        raise ValueError("threshold must be in (0, 1].")
+
+    features = list(features)
+    if len(features) < 2:
+        return {
+            "kept": features,
+            "dropped": {},
+            "correlation": pd.DataFrame(index=features, columns=features),
+        }
+
+    values = train.loc[:, features].apply(pd.to_numeric, errors="coerce")
+    values = values.replace([np.inf, -np.inf], np.nan)
+    correlation = values.corr(method="spearman").abs()
+
+    kept = []
+    dropped = {}
+    for feature in features:
+        redundant_with = next(
+            (
+                prior for prior in kept
+                if pd.notna(correlation.loc[prior, feature])
+                and correlation.loc[prior, feature] >= threshold
+            ),
+            None,
+        )
+        if redundant_with is None:
+            kept.append(feature)
+        else:
+            dropped[feature] = {
+                "kept_instead": redundant_with,
+                "abs_spearman": float(correlation.loc[redundant_with, feature]),
+            }
+
+    return {"kept": kept, "dropped": dropped, "correlation": correlation}
+
+
 def select_filter_wrapper(
     train,
     features,
@@ -16,24 +58,35 @@ def select_filter_wrapper(
     task,
     score_fn,
     k_filter=10,
-    max_features=6
+    max_features=6,
+    correlation_limit=0.90,
 ):
-    """
-    Filter + wrapper feature selection.
+    """Correlation filter + mutual-information filter + forward wrapper.
 
     train: training data only (never the outer test season)
-    features: candidate input columns
+    features: candidate input columns, ordered by domain/plot priority
     target: target column
     task: 'regression' or 'classification'
     score_fn: function(train, validation, selected_features)
               returning a score (lower is better)
 
-    Uses the last 3 available training seasons as chronological
-    validation folds.
+    Redundancy is measured by absolute Spearman correlation on earlier
+    training seasons, before the last 3 seasons reserved for chronological
+    validation. Neither validation nor outer test rows determine that filter.
     """
-
     years = sorted(train["year"].unique())
     validation_years = years[-3:]
+    correlation_fit_years = years[:-3]
+    if not correlation_fit_years:
+        raise ValueError("Need at least one pre-validation training season.")
+
+    correlation_train = train[
+        train["year"].isin(correlation_fit_years)
+    ]
+    redundancy = remove_correlated_features(
+        correlation_train, features, threshold=correlation_limit
+    )
+    features = redundancy["kept"]
 
     folds = []
     filter_ranks = []
@@ -79,17 +132,14 @@ def select_filter_wrapper(
     if not folds:
         raise ValueError("Not enough seasons for feature selection.")
 
-    # Average filter scores across chronological training folds.
     filter_scores = pd.concat(
         filter_ranks, axis=1
     ).mean(axis=1).sort_values(ascending=False)
 
-    # Keep only the best filter candidates.
     candidates = list(filter_scores.head(
         min(k_filter, len(features))
     ).index)
 
-    # Wrapper: greedily add features that improve validation score.
     selected = []
     remaining = candidates.copy()
     history = []
@@ -126,6 +176,7 @@ def select_filter_wrapper(
         })
 
     return {
+        "redundancy": redundancy,
         "filter_ranking": filter_scores,
         "wrapper_features": selected,
         "wrapper_history": pd.DataFrame(history)
